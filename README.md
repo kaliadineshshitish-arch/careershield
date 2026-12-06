@@ -1,5 +1,7 @@
 # CareerShield
 
+**Live: <https://careershield.vercel.app>**
+
 Free checks for Indian job seekers, AI tools on a one-time pack. No signup, no card, no data stored.
 
 ## Tools
