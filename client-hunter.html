@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#101b2d"><title>Global Business Client Hunter</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0b1422;color:#edf4ff;font:15px/1.5 system-ui,Arial}.wrap{max-width:900px;margin:auto;padding:14px}.hero,.card{background:#132139;border:1px solid #2a3c58;border-radius:18px;padding:17px;margin-bottom:13px}.hero{background:linear-gradient(135deg,#1c385d,#132139)}.tag{color:#92f0c8;font-size:12px;font-weight:800;letter-spacing:1px}.hero h1{font-size:30px;line-height:1.12;margin:8px 0}.muted{color:#a9b8cc;font-size:13px}h2{font-size:18px;margin:0 0 10px}label{display:block;margin:10px 0 5px;font-size:13px;color:#c8d5e7}input,select,textarea{width:100%;background:#0b1728;color:#fff;border:1px solid #334966;border-radius:10px;padding:12px;font:inherit}button{background:#73adff;color:#07172c;font-weight:800;border:0;border-radius:10px;padding:12px 15px;cursor:pointer}button.alt{background:#263d5d;color:#eaf2ff;border:1px solid #405a7a}button.green{background:#45d5a5;color:#06251b}.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.actions button{flex:1}.result{background:#0d192a;border:1px solid #2a3c58;border-radius:13px;padding:13px;margin-top:10px}.result h3{font-size:16px;margin:0 0 5px}.result p{margin:4px 0;color:#afbed2;font-size:13px;overflow-wrap:anywhere}.result a{color:#8fbdff}.pill{display:inline-block;background:#1c3c37;color:#9af0cf;border-radius:99px;padding:3px 8px;font-size:11px;margin:3px 3px 3px 0}.status{padding:10px;border-radius:10px;background:#1b2c43;color:#bcd1ed;margin-top:10px;font-size:13px}.warn{background:#382d1c;color:#ffdfa7;border-left:3px solid #ffc76e;padding:10px;border-radius:8px;font-size:13px;margin-top:10px}.hidden{display:none}.small{font-size:12px}.empty{padding:16px;border:1px dashed #3a506e;border-radius:12px;color:#a9b8cc;text-align:center}.leadActions{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}.leadActions button{padding:8px 10px;font-size:12px}footer{text-align:center;color:#8495ad;font-size:12px;padding:15px}@media(max-width:560px){.grid{grid-template-columns:1fr}.hero h1{font-size:26px}}
+</style></head>
+<body><main class="wrap">
+<section class="hero"><div class="tag">GLOBAL PROSPECTING • FREE STARTER</div><h1>Business Client Hunter</h1><p class="muted">Find nearby businesses that may not have a website. Research public business listings, save prospects and prepare a website offer from your phone.</p><span class="pill">No paid API key for this prototype</span><span class="pill">Mobile friendly</span></section>
+<section class="card"><h2>1. Search for businesses</h2>
+<div class="grid"><div><label>Country / city / area</label><input id="place" value="Canada" placeholder="e.g. Canada, Australia, Toronto"></div><div><label>Business type</label><select id="kind"><option value="leisure=fitness_centre">Gym / Fitness Centre</option><option value="tourism=hotel">Hotel</option><option value="amenity=restaurant">Restaurant</option><option value="amenity=cafe">Cafe</option><option value="shop=beauty">Salon / Beauty</option><option value="office=estate_agent">Real Estate Agency</option><option value="tourism=guest_house">Guest House</option><option value="amenity=clinic">Clinic</option><option value="shop=supermarket">Shop / Store</option></select></div></div>
+<div class="grid"><div><label>Search area</label><select id="scope"><option value="country">Entire country / full searched region</option><option value="radius" selected>City / nearby radius</option></select></div><div><label>Search radius (city mode)</label><select id="radius"><option value="3000">3 km</option><option value="5000" selected>5 km</option><option value="10000">10 km</option><option value="20000">20 km</option></select></div><div><label>Maximum results</label><select id="limit"><option>20</option><option selected>40</option><option>80</option></select></div></div>
+<div class="actions"><button onclick="searchBusinesses()">🔎 Find selected category</button><button class="green" onclick="autoScan()">⚡ Auto-scan all business types</button><button class="alt" onclick="showAll()">Show all found</button></div>
+<div id="status" class="status">Enter a city and choose a business type, then start searching. Data is from OpenStreetMap contributors, not directly from Google Maps.</div>
+<div class="warn">Country mode searches the geocoded country/region boundary and may be slow or limited by public map-server capacity. For best results, search city-by-city if a large country times out. “No website listed” does not prove the business has no website. Verify before contacting.</div>
+</section>
+<section class="card"><h2>2. Search results</h2><div class="muted" id="summary">No search performed yet.</div><div class="muted" style="margin-top:6px">AI-style lead score: ranks prospects using available public listing details. It is a screening estimate, not a prediction that they will buy.</div><div id="results"><div class="empty">Your potential client list will appear here.</div></div></section>
+<section class="card"><h2>3. Saved prospects</h2><div class="actions"><button class="alt" onclick="renderSaved()">Refresh saved list</button><button class="alt" onclick="exportCSV()">Export CSV</button></div><div id="saved"><div class="empty">No saved prospects yet.</div></div></section>
+<section class="card"><h2>4. Prepare a website offer</h2><label>Business name</label><input id="offerName" placeholder="Business name"><label>Business type / personal note</label><textarea id="offerNote" placeholder="I noticed your business offers fitness classes in Toronto..."></textarea><div class="actions"><button onclick="makeOffer()">Create English outreach message</button><button class="alt" onclick="copyOffer()">Copy</button></div><label>Message draft</label><textarea id="offer" style="min-height:190px" placeholder="Your draft will appear here. Personalize and review before sending."></textarea></section>
+<section class="card"><h2>How it works & limitations</h2><p class="muted">This prototype geocodes your city and searches OpenStreetMap's public Overpass data for businesses of the selected category. It filters records with no website tag, displays any available phone/contact data, and links to Google Maps search for manual verification.</p><p class="muted">It does not scrape Google Maps, bypass logins, send messages, or guarantee that a prospect needs a website. Public data coverage varies by country and city. Please use contact details responsibly and follow local anti-spam/privacy rules.</p><p class="muted">Your saved list is stored only in this browser on this device. Export CSV backups regularly.</p></section>
+<footer>Global Business Client Hunter • OpenStreetMap data • Careershild project</footer></main>
+<script>
+const KEY='global_business_hunter_saved_v1';let current=[];
+const $=x=>document.getElementById(x);
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function tagsFor(el){return el.tags||{}}
+function val(t,...keys){for(const k of keys)if(t[k])return t[k];return ''}
+function coords(el){return el.lat?{lat:el.lat,lon:el.lon}:el.center?{lat:el.center.lat,lon:el.center.lon}:null}
+function googleLink(n,lat,lon){return 'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent((n||'business')+' '+lat+','+lon)}
+async function fetchCategory(place,category,radius,limit,scope){
+ const geo=await fetch('https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&q='+encodeURIComponent(place),{headers:{'Accept-Language':'en'}});
+ if(!geo.ok)throw Error('Location search service is busy.');
+ const locations=await geo.json();if(!locations.length)throw Error('Could not find that country or city. Try the official country name.');
+ const p=locations[0],lat=+p.lat,lon=+p.lon,[k,v]=category.split('=');
+ let areaQuery='';
+ if(scope==='country'){
+  const bb=(p.boundingbox||[]).map(Number);
+  if(bb.length!==4)throw Error('Could not read the country boundary. Try city mode.');
+  const [south,north,west,east]=bb;
+  areaQuery=`["${k}"="${v}"](${south},${west},${north},${east});`;
+ }else{
+  areaQuery=`(around:${radius},${lat},${lon})["${k}"="${v}"];`;
+ }
+ const query=`[out:json][timeout:50];(nwr${areaQuery});out center tags ${limit};`;
+ const endpoints=['https://overpass-api.de/api/interpreter','https://overpass.kumi.systems/api/interpreter'];
+ let data=null,lastErr=null;
+ for(const endpoint of endpoints){try{const res=await fetch(endpoint,{method:'POST',body:query,headers:{'Content-Type':'text/plain;charset=UTF-8'}});if(!res.ok)throw Error('Map service returned '+res.status);data=await res.json();break}catch(e){lastErr=e}}
+ if(!data)throw lastErr||Error('Map data service unavailable.');
+ let rows=(data.elements||[]).map(el=>{let t=el.tags||{},c=el.lat?{lat:el.lat,lon:el.lon}:el.center?{lat:el.center.lat,lon:el.center.lon}:null;if(!c)return null;
+ const get=(...keys)=>{for(const key of keys)if(t[key])return t[key];return ''};
+ const name=get('name','brand')||'Unnamed business';
+ return {id:String(el.type+'/'+el.id),name,type:v,category:k+'='+v,place:p.display_name,country:place,lat:c.lat,lon:c.lon,address:[t['addr:housenumber'],t['addr:street'],t['addr:city'],t['addr:postcode']].filter(Boolean).join(', '),phone:get('contact:phone','phone'),email:get('contact:email','email'),website:get('contact:website','website','url'),contact:get('contact:facebook','facebook','contact:instagram','instagram'),maps:'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(name+' '+c.lat+','+c.lon),osm:'https://www.openstreetmap.org/'+el.type+'/'+el.id}});
+ return rows.filter(x=>x&&!x.website&&x.name!=='Unnamed business');
+}
+function scoreLead(x){
+ let score=45,why=['No website listed in map record'];
+ if(x.phone){score+=18;why.push('public phone listed')}
+ if(x.email){score+=20;why.push('public email listed')}
+ if(x.address){score+=10;why.push('address details listed')}
+ if(x.name&&x.name!=='Unnamed business'){score+=5;why.push('business name listed')}
+ score=Math.min(98,score);
+ return {score,why};
+}
+async function searchBusinesses(){
+ const place=$('place').value.trim();if(!place){alert('Enter a city or area first.');return}
+ $('status').textContent='Searching public map records…';$('results').innerHTML='';
+ try{
+  const scope=$('scope').value;const rows=await fetchCategory(place,$('kind').value,+$('radius').value,+$('limit').value,scope);
+  current=rows;
+  $('summary').textContent=`Found ${rows.length} businesses with no website listed for the selected category.`;
+  $('status').textContent=(scope==='country'?'Country/region search complete. ':'City-radius search complete. ')+'AI-style scores added. Verify each prospect before outreach.';
+  renderResults();
+ }catch(e){$('status').textContent='Search failed: '+e.message+' Try another city or retry later.'}
+}
+async function autoScan(){
+ const place=$('place').value.trim();if(!place){alert('Enter a city or area first.');return}
+ const categories=['leisure=fitness_centre','tourism=hotel','amenity=restaurant','amenity=cafe','shop=beauty','office=estate_agent','tourism=guest_house'];
+ const names=['Gym / Fitness Centre','Hotel','Restaurant','Cafe','Salon / Beauty','Real Estate Agency','Guest House'];
+ const radius=+$('radius').value,limit=Math.max(10,Math.floor(+$('limit').value/2)),scope=$('scope').value;
+ current=[];$('results').innerHTML='';$('status').textContent='Auto-scan started. Searching categories one by one…';
+ let completed=0,failures=0;
+ for(let i=0;i<categories.length;i++){
+  $('status').textContent=`Auto-scan: ${names[i]} (${i+1}/${categories.length})…`;
+  try{let rows=await fetchCategory(place,categories[i],radius,limit,scope);current.push(...rows);completed++}catch(e){failures++}
+  $('summary').textContent=`${current.length} prospects found so far • ${completed} categories searched`;
+  renderResults();
+ }
+ const unique=[...new Map(current.map(x=>[x.id,x])).values()];current=unique;
+ $('status').textContent=`${scope==='country'?'Country/region':'City-radius'} auto-scan finished: ${completed} categories searched, ${current.length} prospects found${failures?`, ${failures} category searches failed`:''}.`;
+ $('summary').textContent=`Auto-scan results for ${place}: ${current.length} businesses with no website listed.`;
+ renderResults();
+}
+
+function renderResults(){if(!current.length){$('results').innerHTML='<div class="empty">No matching businesses without a website were found in this map dataset. Try a larger radius, another category or another city.</div>';return}
+ $('results').innerHTML=current.map((x,i)=>`<article class="result"><h3>${esc(x.name)}</h3><span class="pill">No website listed</span><span class="pill">Lead score: ${scoreLead(x).score}/98</span><p>${esc(x.address||x.place)}</p><p class="small">Score signals: ${esc(scoreLead(x).why.join(", "))}</p>${x.phone?`<p>Phone: ${esc(x.phone)}</p>`:''}${x.email?`<p>Email: ${esc(x.email)}</p>`:''}<p><a href="${x.maps}" target="_blank" rel="noopener">Verify on Google Maps</a> · <a href="${x.osm}" target="_blank" rel="noopener">OpenStreetMap record</a></p><div class="actions"><button class="green" onclick="saveResult(${i})">＋ Save prospect</button><button class="alt" onclick="draftResult(${i})">Prepare offer</button></div></article>`).join('')}
+function getSaved(){try{return JSON.parse(localStorage.getItem(KEY)||'[]')}catch(e){return []}}
+function saveResult(i){let x=current[i];if(!x)return;let a=getSaved();if(a.some(z=>z.id===x.id)){alert('Already saved.');return}a.unshift({...x,status:'New',saved:new Date().toISOString().slice(0,10)});localStorage.setItem(KEY,JSON.stringify(a));renderSaved();alert('Prospect saved on this device.')}
+function renderSaved(){let a=getSaved();if(!a.length){$('saved').innerHTML='<div class="empty">No saved prospects yet.</div>';return}$('saved').innerHTML=a.map((x,i)=>`<article class="result"><h3>${esc(x.name)}</h3><span class="pill">${esc(x.status)}</span><span class="pill">Lead score: ${scoreLead(x).score}/98</span><p>${esc(x.address||x.country)}</p>${x.phone?`<p>Phone: ${esc(x.phone)}</p>`:''}${x.email?`<p>Email: ${esc(x.email)}</p>`:''}<p><a href="${x.maps}" target="_blank" rel="noopener">Google Maps</a></p><div class="leadActions"><button class="alt" onclick="draftSaved(${i})">Write offer</button><button class="alt" onclick="markContacted(${i})">Mark contacted</button><button class="alt" onclick="removeSaved(${i})">Remove</button></div></article>`).join('')}
+function showAll(){renderResults()}
+function draftResult(i){let x=current[i];if(x){$('offerName').value=x.name;$('offerNote').value=`I came across ${x.name} while researching ${$('kind').selectedOptions[0].text} businesses in ${$('place').value}. I would like to ask whether a simple, mobile-friendly website could help customers learn about your services and contact you.`;window.scrollTo({top:$('offerName').getBoundingClientRect().top+scrollY-20,behavior:'smooth'})}}
+function draftSaved(i){let x=getSaved()[i];if(!x)return;$('offerName').value=x.name;$('offerNote').value=`I found ${x.name} while researching local businesses. I would be happy to discuss a simple, mobile-friendly website to showcase your services, opening hours and contact details.`;window.scrollTo({top:$('offerName').getBoundingClientRect().top+scrollY-20,behavior:'smooth'})}
+function markContacted(i){let a=getSaved();a[i].status=a[i].status==='Contacted'?'New':'Contacted';localStorage.setItem(KEY,JSON.stringify(a));renderSaved()}
+function removeSaved(i){let a=getSaved();a.splice(i,1);localStorage.setItem(KEY,JSON.stringify(a));renderSaved()}
+function makeOffer(){let n=$('offerName').value.trim()||'there',note=$('offerNote').value.trim()||'I came across your business and wanted to introduce my website design service.';$('offer').value=`Subject: A simple website idea for ${n}\n\nHello ${n} team,\n\n${note}\n\nI create clean, mobile-friendly websites for small businesses. A website can help customers understand your services, view photos and opening hours, and contact you easily.\n\nIf you are considering a new website or improving your online presence, I would be happy to share a few ideas and a sample design.\n\nWould you be open to a brief conversation?\n\nBest regards,\n[Your name]\n[Your portfolio / website]`}
+async function copyOffer(){try{await navigator.clipboard.writeText($('offer').value);alert('Message copied.')}catch(e){$('offer').select();document.execCommand('copy');alert('Message copied.')}}
+function exportCSV(){let a=getSaved();if(!a.length){alert('No saved prospects.');return}let cols=['name','country','address','phone','email','website','maps','osm','status','saved','lead_score'];let q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';let csv=[cols.join(','),...a.map(x=>cols.map(k=>q(k==='lead_score'?scoreLead(x).score:x[k])).join(','))].join('\r\n');let u=URL.createObjectURL(new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8'}));let el=document.createElement('a');el.href=u;el.download='business-prospects.csv';el.click();URL.revokeObjectURL(u)}
+renderSaved();
+</script></body></html>
